@@ -1,0 +1,15 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# External ORNL repository & FMU binaries (cloned locally by users)
+POWER9CSM/
+*.fmu
+*.zip
+
+# Local editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
