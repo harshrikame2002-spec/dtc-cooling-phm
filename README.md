@@ -67,7 +67,7 @@ To test whether the commissioning and residual logic transfers outside my own OD
   - `simultaneous_fouling_pump` collides with `air_entrainment` on `(+, -, +)`. A frozen high-frequency `r_R` jitter check (`> 1.32`) separated `200 / 200` here, but it assumes two-phase slugging raises 1 Hz `r_R` noise and would fail with a noisy pressure sensor or low-frequency slugging.
   - `(+, -, 0)` and `(0, -, +)` are flagged `ambiguous`.
 - **Sensor drift and fleet scaling:** As the drift audit shows, single-sensor CUSUM breaks under uncalibrated DC bias (`>= 1σ`) or unadapted `2x` noise. Production use needs periodic zero-flow tares, redundant RTD checks, rolling variance tracking, and multi-window persistence for rack-scale false-alarm rates.
-- **Model simplifications:** Track 1's air entrainment is an empirical separated-flow model (not boiling CFD), and the ORNL RUL runs use accelerated deterministic linear ramps (~15 min) matching the CV-KF constant-velocity model.
+- **Model simplifications:** The simulated loop's air entrainment is an empirical separated-flow model (not boiling CFD), and the ORNL RUL runs use accelerated deterministic linear ramps (~15 min) matching the CV-KF constant-velocity model.
 
 ---
 
@@ -78,3 +78,21 @@ pip install -r requirements.txt
 
 # Simulated 1.2 kW loop: commissioning, FAR, 6-class isolation, MDF, drift, and RUL (~23 s)
 python dtc_loop_phm.py
+```
+
+For the ORNL FMU benchmark (`lassen.fmu` ships `win32`/`win64` and `linux64` binaries, no macOS binary; tested on Windows 64-bit):
+
+```bash
+git clone --depth 1 [https://github.com/ExaDigiT/POWER9CSM.git](https://github.com/ExaDigiT/POWER9CSM.git)
+
+python audit_fmu_knobs.py
+python ornl_cdu_benchmark.py
+```
+
+## Files
+
+- `dtc_loop_phm.py` - 1.2 kW simulated cold-plate loop, 3-phase commissioning, CUSUM isolation, MDF/drift audits, and CV-KF RUL.
+- `audit_fmu_knobs.py` - Live `FMU2Slave.setReal()` check for `lassen.fmu`.
+- `ornl_cdu_benchmark.py` - Commissioning, 4-fault isolation, and RUL benchmark on `computeBlock[1].cdu[1]` of `lassen.fmu`.
+- `commissioned_params.json` - Frozen commissioned parameters exported by `dtc_loop_phm.py`.
+- `figures/` - Saved benchmark plots.
